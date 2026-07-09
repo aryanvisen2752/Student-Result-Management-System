@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Student Result Management System</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+padding:40px;
+}
+
+.container{
+width:900px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+h1{
+text-align:center;
+color:#2c3e50;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+}
+
+button{
+padding:10px 20px;
+background:#3498db;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#2980b9;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+table th{
+background:#3498db;
+color:white;
+padding:10px;
+}
+
+table td{
+padding:10px;
+text-align:center;
+border:1px solid #ddd;
+}
+
+.delete{
+background:red;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Student Result Management System</h1>
+
+<input type="text" id="name" placeholder="Student Name">
+
+<input type="number" id="roll" placeholder="Roll Number">
+
+<input type="number" id="m1" placeholder="Subject 1">
+
+<input type="number" id="m2" placeholder="Subject 2">
+
+<input type="number" id="m3" placeholder="Subject 3">
+
+<button onclick="addStudent()">Add Student</button>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Roll</th>
+<th>Total</th>
+<th>Percentage</th>
+<th>Grade</th>
+<th>Status</th>
+<th>Delete</th>
+
+</tr>
+
+</thead>
+
+<tbody id="data"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let students=JSON.parse(localStorage.getItem("students"))||[];
+
+display();
+
+function addStudent(){
+
+let name=document.getElementById("name").value;
+
+let roll=document.getElementById("roll").value;
+
+let m1=Number(document.getElementById("m1").value);
+
+let m2=Number(document.getElementById("m2").value);
+
+let m3=Number(document.getElementById("m3").value);
+
+if(name==""||roll==""){
+alert("Fill all details");
+return;
+}
+
+let total=m1+m2+m3;
+
+let per=(total/300*100).toFixed(2);
+
+let grade;
+
+if(per>=90)
+grade="A+";
+else if(per>=80)
+grade="A";
+else if(per>=70)
+grade="B";
+else if(per>=60)
+grade="C";
+else if(per>=50)
+grade="D";
+else
+grade="F";
+
+let status=per>=40?"Pass":"Fail";
+
+students.push({
+name,
+roll,
+total,
+per,
+grade,
+status
+});
+
+localStorage.setItem("students",JSON.stringify(students));
+
+display();
+
+document.querySelectorAll("input").forEach(i=>i.value="");
+
+}
+
+function display(){
+
+let html="";
+
+students.forEach((s,index)=>{
+
+html+=`
+
+<tr>
+
+<td>${s.name}</td>
+
+<td>${s.roll}</td>
+
+<td>${s.total}</td>
+
+<td>${s.per}%</td>
+
+<td>${s.grade}</td>
+
+<td>${s.status}</td>
+
+<td>
+
+<button class="delete" onclick="removeStudent(${index})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("data").innerHTML=html;
+
+}
+
+function removeStudent(index){
+
+students.splice(index,1);
+
+localStorage.setItem("students",JSON.stringify(students));
+
+display();
+
+}
+
+</script>
+
+</body>
+</html>
